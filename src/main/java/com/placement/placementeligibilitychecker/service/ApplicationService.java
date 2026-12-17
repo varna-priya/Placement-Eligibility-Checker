@@ -10,11 +10,14 @@ import com.placement.placementeligibilitychecker.repository.StudentRepository;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -106,7 +109,7 @@ public class ApplicationService {
             // 3. Evaluate Resume text against JD using Gemini AI Service
             AtsEvaluationResponse response = atsService.evaluateResume(resumeText, jobDescription);
 
-            // 4. Save to Database WITH RESUME FILE BYTES ONLY IF Score >= 50%
+            // 4. Record submission only after the application has been saved.
             if (response.isEligible() || response.getScore() >= 50) {
                 Application application = new Application();
                 application.setStudent(student);
@@ -119,12 +122,13 @@ public class ApplicationService {
                 }
 
                 applicationRepository.save(application);
+                response.setSubmitted(true);
             }
 
             return response;
 
-        } catch (Exception e) {
-            throw new RuntimeException("ATS Application Process Failed: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload a readable PDF resume.");
         }
     }
 

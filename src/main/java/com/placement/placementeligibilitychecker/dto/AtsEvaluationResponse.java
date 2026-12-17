@@ -1,5 +1,7 @@
 package com.placement.placementeligibilitychecker.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 public class AtsEvaluationResponse {
@@ -9,6 +11,7 @@ public class AtsEvaluationResponse {
     private boolean eligible;
     private List<String> missingKeywords;
     private List<String> suggestions;
+    private boolean submitted;
 
     // Getters and Setters
     public int getScore() {
@@ -49,5 +52,14 @@ public class AtsEvaluationResponse {
 
     public void setSuggestions(List<String> suggestions) {
         this.suggestions = suggestions;
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isSubmitted() {
+        return submitted;
+    }
+
+    public void setSubmitted(boolean submitted) {
+        this.submitted = submitted;
     }
 }
